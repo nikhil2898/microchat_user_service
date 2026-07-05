@@ -19,6 +19,14 @@ export const isAuth = async(req:AuthenticatedRequest,res : Response, next : Next
         }
 
         const token = authHeader.split(" ")[1];
+        if (!token) {
+           res.status(401).json({
+            success: false,
+            message: "Unauthorized",
+          });
+          return ;
+        }
+        
         const decodedValue = jwt.verify(token, process.env.JWT_SECRET as string) as JwtPayload;
 
         if(!decodedValue || !decodedValue.user) {

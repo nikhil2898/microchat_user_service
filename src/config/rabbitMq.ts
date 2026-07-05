@@ -3,13 +3,19 @@ import amqp from "amqplib";
 let channel: amqp.Channel;
 
 export const connectRabbitMq = async () => {
+  const host = process.env.RABBITMQ_HOST;
+  const user = process.env.RABBITMQ_USER;
+  const pass = process.env.RABBITMQ_PASS;
+  if(!host || !user || !pass) {
+    throw new Error("RabbitMQ environment variables are missing");
+  }
   try {
     const connection = await amqp.connect({
       protocol: "amqp",
-      hostname: process.env.RABBITMQ_HOST,
+      hostname: host,
       port: 5672,
-      username: process.env.RABBITMQ_USER,
-      password: process.env.RABBITMQ_PASS,
+      username: user,
+      password: pass,
     });
 
     channel = await connection.createChannel();
@@ -20,13 +26,15 @@ export const connectRabbitMq = async () => {
   }
 };
 
-export const publishToQueue = async(queueName : string, message : any) => {
-   if(!channel){
+export const publishToQueue = async (queueName: string, message: any) => {
+  if (!channel) {
     console.log("RabbitMQ channel is not initialized");
-    return ;
-   } 
+    return;
+  }
 
-   await channel.assertQueue(queueName,{ durable : true });
+  await channel.assertQueue(queueName, { durable: true });
 
-   channel.sendToQueue(queueName, Buffer.from( JSON.stringify(message) ), { persistent : true });
-}
+  channel.sendToQueue(queueName, Buffer.from(JSON.stringify(message)), {
+    persistent: true,
+  });
+};
